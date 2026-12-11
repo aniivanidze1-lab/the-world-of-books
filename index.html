@@ -1,0 +1,2389 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="წიგნის სამყარო">
+
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'; object-src 'none'; base-uri 'none'">
+
+    <title>წიგნის სამყარო</title>
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Three.js — სამგანზომილებიანი სამყაროს ბიბლიოთეკა -->
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module" src="script.js"></script>
+
+</head>
+
+<body>
+
+<!-- =========================================
+     01. ჩატვირთვის ეკრანი
+========================================== -->
+
+<div id="loadingScreen" class="loading-screen">
+
+    <div class="loading-content">
+
+        <div class="loading-book">
+            📖
+        </div>
+
+        <div class="loading-stars">
+            ✦ ✧ ✦
+        </div>
+
+        <h1>წიგნის სამყარო</h1>
+
+        <p>შენი თავგადასავალი იწყება...</p>
+
+        <div class="loading-track">
+
+            <div id="loadingBar"
+                 class="loading-bar">
+            </div>
+
+        </div>
+
+        <span id="loadingPercent">0%</span>
+
+        <p class="loading-message">
+            ვაშენებთ შენს პატარა სამყაროს
+        </p>
+
+        <button id="skipLoading"
+                class="secondary-button"
+                type="button">
+            ბიბლიოთეკის გახსნა 3D-ის გარეშე
+        </button>
+
+        <noscript>
+            საიტის გამოსაყენებლად ჩართე JavaScript.
+        </noscript>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     02. მთავარი სამგანზომილებიანი ქალაქი
+========================================== -->
+
+<main id="worldApp" class="world-app">
+
+    <!-- აქ JavaScript შექმნის 3D ქალაქს -->
+
+    <div id="worldCanvas"
+         class="world-canvas"
+         aria-label="წიგნების სამგანზომილებიანი ქალაქი">
+    </div>
+
+    <!-- შენობების სახელები -->
+
+    <div id="worldLabels"
+         class="world-labels">
+
+        <button class="location-label library-label"
+                data-open="libraryPanel"
+                id="libraryLabel">
+
+            <span class="location-icon">📚</span>
+            <span>ბიბლიოთეკა</span>
+
+        </button>
+
+        <button class="location-label train-label"
+                data-open="trainPanel"
+                id="trainLabel">
+
+            <span class="location-icon">🚂</span>
+            <span>მატარებლის სადგური</span>
+
+        </button>
+
+        <button class="location-label art-label"
+                data-open="artPanel"
+                id="artLabel">
+
+            <span class="location-icon">🎨</span>
+            <span>შემოქმედების სახელოსნო</span>
+
+        </button>
+
+        <button class="location-label museum-label"
+                data-open="museumPanel"
+                id="museumLabel">
+
+            <span class="location-icon">🏛️</span>
+            <span>აღმოჩენების მუზეუმი</span>
+
+        </button>
+
+        <button class="location-label avatar-label"
+                data-open="avatarPanel"
+                id="avatarLabel">
+
+            <span class="location-icon">👒</span>
+            <span>ჩემი პერსონაჟი</span>
+
+        </button>
+
+        <button class="location-label parent-label"
+                data-open="parentPanel"
+                id="parentLabel">
+
+            <span class="location-icon">🏡</span>
+            <span>მშობლის სივრცე</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- =====================================
+         03. ზედა საინფორმაციო პანელი
+    ====================================== -->
+
+    <header class="world-header">
+
+        <a href="./" class="brand">
+
+            <div class="brand-icon">
+
+                <svg viewBox="0 0 64 64"
+                     aria-hidden="true">
+
+                    <rect width="64"
+                          height="64"
+                          rx="18"
+                          fill="#7864bd"/>
+
+                    <path d="M9 19Q21 13 32 23Q43 13 55 19V49Q43 43 32 53Q21 43 9 49Z"
+                          fill="#fff3d0"
+                          stroke="#f5ca80"
+                          stroke-width="2"/>
+
+                    <path d="M32 23V53"
+                          stroke="#b88d56"
+                          stroke-width="2"/>
+
+                    <path d="M32 3L34 9L40 11L34 13L32 19L30 13L24 11L30 9Z"
+                          fill="#ffe3ad"/>
+
+                </svg>
+
+            </div>
+
+            <div class="brand-text">
+
+                <h1>წიგნის სამყარო</h1>
+
+                <span>იკითხე · აღმოაჩინე · შექმენი</span>
+
+            </div>
+
+        </a>
+
+
+        <!-- მოსწავლის სტატისტიკა -->
+
+        <div class="header-stats">
+
+            <div class="stat-pill">
+
+                <span class="stat-icon">📚</span>
+
+                <div>
+                    <strong id="booksRead">0</strong>
+                    <small>წაკითხული</small>
+                </div>
+
+            </div>
+
+            <div class="stat-pill">
+
+                <span class="stat-icon">⭐</span>
+
+                <div>
+                    <strong id="starsCount">0</strong>
+                    <small>აღმოჩენა</small>
+                </div>
+
+            </div>
+
+            <div class="stat-pill">
+
+                <span class="stat-icon">🏅</span>
+
+                <div>
+                    <strong id="badgesCount">0</strong>
+                    <small>ჯილდო</small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button id="weatherButton"
+                    class="weather-button"
+                    type="button">
+
+                <span id="weatherIcon">☀️</span>
+                <span id="weatherText">მზიანი დღე</span>
+
+            </button>
+
+            <button class="profile-button"
+                    data-open="avatarPanel"
+                    type="button">
+
+                <span id="profileAvatar">🦊</span>
+                <span id="profileName">მკითხველი</span>
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================
+         04. ქალაქის მისასალმებელი ბანერი
+    ====================================== -->
+
+    <section id="welcomeCard" class="welcome-card">
+
+        <span class="welcome-tag">
+            ✦ შენი პატარა სამყარო
+        </span>
+
+        <h2>აღმოაჩინე ქალაქი!</h2>
+
+        <p>
+            აირჩიე შენობა, იპოვე საინტერესო ამბავი
+            და დაიწყე კითხვის თავგადასავალი.
+        </p>
+
+        <button class="primary-button"
+                data-open="libraryPanel"
+                type="button">
+
+            📖 დავიწყოთ კითხვა
+
+        </button>
+
+        <button id="closeWelcome"
+                class="small-close"
+                aria-label="ბანერის დახურვა"
+                type="button">
+
+            ×
+
+        </button>
+
+    </section>
+
+
+    <!-- =====================================
+         05. კითხვის პროგრესი
+    ====================================== -->
+
+    <aside class="progress-widget">
+
+        <div class="progress-heading">
+
+            <span>ჩემი კითხვის გზა</span>
+
+            <strong id="progressPercent">0%</strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div id="progressFill"
+                 class="progress-fill">
+            </div>
+
+        </div>
+
+        <p id="progressMessage">
+
+            პირველი ამბავი გელოდება!
+
+        </p>
+
+        <button class="text-button"
+                data-open="museumPanel"
+                type="button">
+
+            ჩემი აღმოჩენები →
+
+        </button>
+
+    </aside>
+
+
+    <!-- =====================================
+         06. მეგზური პერსონაჟი
+    ====================================== -->
+
+    <div class="guide-widget">
+
+        <div id="guideSpeech"
+             class="guide-speech"
+             role="status">
+
+            გამარჯობა! მე ფიფო ვარ.
+            ერთად აღმოვაჩინოთ წიგნების სამყარო!
+
+        </div>
+
+        <button id="guideButton"
+                class="guide-character"
+                type="button"
+                aria-label="მეგზურის დახმარება">
+
+            <span>🦊</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- =====================================
+         07. კამერის მართვა
+    ====================================== -->
+
+    <div class="camera-controls">
+
+        <button id="zoomIn"
+                type="button"
+                aria-label="ქალაქის მოახლოება"
+                title="მოახლოება">
+
+            +
+
+        </button>
+
+        <button id="zoomOut"
+                type="button"
+                aria-label="ქალაქის დაშორება"
+                title="დაშორება">
+
+            −
+
+        </button>
+
+        <button id="rotateLeft"
+                type="button"
+                aria-label="მარცხნივ შემობრუნება">
+
+            ↶
+
+        </button>
+
+        <button id="rotateRight"
+                type="button"
+                aria-label="მარჯვნივ შემობრუნება">
+
+            ↷
+
+        </button>
+
+        <button id="resetCamera"
+                type="button"
+                aria-label="ქალაქის საწყისი ხედი"
+                title="მთელი ქალაქი">
+
+            ⌂
+
+        </button>
+
+        <button id="fullscreenButton"
+                type="button"
+                aria-label="სრული ეკრანი">
+
+            ⛶
+
+        </button>
+
+    </div>
+
+
+    <!-- =====================================
+         08. ქვედა მთავარი მენიუ
+    ====================================== -->
+
+    <nav class="world-navigation"
+         aria-label="მთავარი ნავიგაცია">
+
+        <button class="nav-item active"
+                id="worldHome"
+                type="button">
+
+            <span class="nav-icon">🏘️</span>
+            <span>ქალაქი</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="libraryPanel"
+                type="button">
+
+            <span class="nav-icon">📚</span>
+            <span>ბიბლიოთეკა</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="trainPanel"
+                type="button">
+
+            <span class="nav-icon">🚂</span>
+            <span>დავალებები</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="artPanel"
+                type="button">
+
+            <span class="nav-icon">🎨</span>
+            <span>სახელოსნო</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="museumPanel"
+                type="button">
+
+            <span class="nav-icon">🏆</span>
+            <span>აღმოჩენები</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="avatarPanel"
+                type="button">
+
+            <span class="nav-icon">👤</span>
+            <span>პერსონაჟი</span>
+
+        </button>
+
+        <button class="nav-item"
+                data-open="parentPanel"
+                type="button">
+
+            <span class="nav-icon">🔒</span>
+            <span>მშობლისთვის</span>
+
+        </button>
+
+    </nav>
+
+</main>
+
+
+<!-- =========================================
+     09. ფანჯრების საერთო ფონი
+========================================== -->
+
+<div id="modalBackdrop"
+     class="modal-backdrop"
+     hidden>
+</div>
+
+
+<!-- =========================================
+     10. ბიბლიოთეკა
+========================================== -->
+
+<section id="libraryPanel"
+         class="world-panel library-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="libraryTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">📚</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+                    აირჩიე შენი თავგადასავალი
+                </span>
+
+                <h2 id="libraryTitle">
+                    ჯადოსნური ბიბლიოთეკა
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                type="button"
+                aria-label="ბიბლიოთეკის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content">
+
+        <div class="library-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    ✦ უსასრულო აღმოჩენები
+                </span>
+
+                <h3>დღეს რას წაიკითხავ?</h3>
+
+                <p>
+                    ზღაპარს, იდუმალ ისტორიას,
+                    სამეცნიერო ამბავს თუ თავგადასავალს?
+                </p>
+
+            </div>
+
+            <div class="library-banner-art">
+                📖
+            </div>
+
+        </div>
+
+
+        <!-- ტექსტების ძიება -->
+
+        <div class="library-search">
+
+            <label for="searchBooks">
+                მოძებნე სასურველი ამბავი
+            </label>
+
+            <div class="search-box">
+
+                <span>⌕</span>
+
+                <input type="search"
+                       id="searchBooks"
+                       placeholder="მოძებნე ამბავი, პერსონაჟი ან თემა...">
+
+            </div>
+
+        </div>
+
+
+        <!-- ასაკობრივი ფილტრი -->
+
+        <div class="filter-section">
+
+            <h3>ასაკობრივი ჯგუფი</h3>
+
+            <div class="filter-chips"
+                 id="ageFilters">
+
+                <button class="filter-chip active"
+                        data-age="all">
+
+                    ყველა ასაკი
+
+                </button>
+
+                <button class="filter-chip"
+                        data-age="6">
+
+                    6–8 წელი
+
+                </button>
+
+                <button class="filter-chip"
+                        data-age="9">
+
+                    9–10 წელი
+
+                </button>
+
+                <button class="filter-chip"
+                        data-age="11">
+
+                    11–13 წელი
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ჟანრები -->
+
+        <div class="filter-section">
+
+            <h3>აირჩიე ჟანრი</h3>
+
+            <div class="genre-grid"
+                 id="genreFilters">
+
+                <button class="genre-card active"
+                        data-genre="all">
+
+                    <span>📚</span>
+                    ყველა
+
+                </button>
+
+                <button class="genre-card fairy"
+                        data-genre="ზღაპარი">
+
+                    <span>🏰</span>
+                    ზღაპარი
+
+                </button>
+
+                <button class="genre-card adventure"
+                        data-genre="თავგადასავალი">
+
+                    <span>🧭</span>
+                    თავგადასავალი
+
+                </button>
+
+                <button class="genre-card science"
+                        data-genre="ბუნება და მეცნიერება">
+
+                    <span>🔬</span>
+                    მეცნიერება
+
+                </button>
+
+                <button class="genre-card fantasy"
+                        data-genre="ფანტასტიკა">
+
+                    <span>🪐</span>
+                    ფანტასტიკა
+
+                </button>
+
+                <button class="genre-card poem"
+                        data-genre="ლექსი">
+
+                    <span>🌙</span>
+                    ლექსი
+
+                </button>
+
+                <button class="genre-card real"
+                        data-genre="რეალური ამბავი">
+
+                    <span>🌻</span>
+                    რეალური ამბავი
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- სირთულე და რჩეულები -->
+
+        <div class="library-toolbar">
+
+            <label>
+
+                სირთულე
+
+                <select id="difficultyFilter">
+
+                    <option value="all">ყველა დონე</option>
+
+                    <option value="1">მარტივი</option>
+
+                    <option value="2">საშუალო</option>
+
+                    <option value="3">რთული</option>
+
+                </select>
+
+            </label>
+
+            <button id="favoriteFilter"
+                    class="secondary-button"
+                    aria-pressed="false">
+
+                ♡ ჩემი რჩეულები
+
+            </button>
+
+            <button id="resetFilters"
+                    class="text-button">
+
+                ფილტრების გასუფთავება
+
+            </button>
+
+        </div>
+
+        <p id="bookResults"
+           class="results-count"
+           role="status">
+        </p>
+
+
+        <!-- JavaScript აქ განათავსებს წიგნებს -->
+
+        <div id="booksGrid" class="books-grid"></div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     11. საკითხავი სივრცე
+========================================== -->
+
+<section id="readerPanel"
+         class="world-panel reader-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="readerTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <button class="back-button"
+                    data-open="libraryPanel"
+                    type="button"
+                    aria-label="ბიბლიოთეკაში დაბრუნება">
+
+                ←
+
+            </button>
+
+            <div>
+
+                <span id="readerGenre"
+                      class="panel-subtitle">
+
+                    საკითხავი ამბავი
+
+                </span>
+
+                <h2 id="readerTitle">
+                    ამბის სათაური
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                type="button"
+                aria-label="კითხვის ფანჯრის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="reader-progress">
+
+        <div id="readingProgressFill"></div>
+
+    </div>
+
+
+    <div class="panel-content reader-layout">
+
+        <!-- საკითხავი პარამეტრები -->
+
+        <aside class="reading-settings">
+
+            <h3>⚙ კითხვის კომფორტი</h3>
+
+            <p>
+                მოირგე ტექსტი ისე,
+                როგორც შენთვის არის მოსახერხებელი.
+            </p>
+
+            <div class="setting-group">
+
+                <label for="fontSize">
+                    შრიფტის ზომა
+                </label>
+
+                <output id="fontSizeValue">22 px</output>
+
+                <input type="range"
+                       id="fontSize"
+                       min="16"
+                       max="36"
+                       step="2"
+                       value="22">
+
+            </div>
+
+            <div class="setting-group">
+
+                <label for="lineHeight">
+                    სტრიქონებს შორის დაშორება
+                </label>
+
+                <output id="lineHeightValue">1.9</output>
+
+                <input type="range"
+                       id="lineHeight"
+                       min="1.4"
+                       max="2.8"
+                       step="0.1"
+                       value="1.9">
+
+            </div>
+
+            <div class="setting-group">
+
+                <label for="fontFamily">
+                    შრიფტის ტიპი
+                </label>
+
+                <select id="fontFamily">
+
+                    <option value="regular">
+                        თანამედროვე
+                    </option>
+
+                    <option value="classic">
+                        კლასიკური
+                    </option>
+
+                    <option value="simple">
+                        მარტივი
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="setting-group">
+
+                <label>ფონის ფერი</label>
+
+                <div class="reading-colors">
+
+                    <button class="color-option cream active"
+                            data-reading-theme="cream"
+                            aria-label="კრემისფერი ფონი">
+                    </button>
+
+                    <button class="color-option mint"
+                            data-reading-theme="mint"
+                            aria-label="მწვანე ფონი">
+                    </button>
+
+                    <button class="color-option lavender"
+                            data-reading-theme="lavender"
+                            aria-label="იისფერი ფონი">
+                    </button>
+
+                    <button class="color-option dark"
+                            data-reading-theme="dark"
+                            aria-label="მუქი ფონი">
+                    </button>
+
+                    <button class="color-option white"
+                            data-reading-theme="white"
+                            aria-label="თეთრი ფონი">
+                    </button>
+
+                </div>
+
+            </div>
+
+            <label class="toggle-option">
+
+                <input type="checkbox"
+                       id="letterSpacing">
+
+                მეტი დაშორება ასოებს შორის
+
+            </label>
+
+            <label class="toggle-option">
+
+                <input type="checkbox"
+                       id="boldReading">
+
+                გამუქებული ტექსტი
+
+            </label>
+
+            <button id="resetReading"
+                    class="secondary-button">
+
+                პარამეტრების აღდგენა
+
+            </button>
+
+        </aside>
+
+
+        <!-- უშუალოდ საკითხავი ტექსტი -->
+
+        <article class="reading-area">
+
+            <div id="readerIllustration"
+                 class="reader-illustration">
+            </div>
+
+            <div id="readingPaper"
+                 class="reading-paper">
+
+                <div id="storyText"></div>
+
+            </div>
+
+
+            <!-- უცნობი სიტყვების განმარტებები -->
+
+            <div id="wordDefinition"
+                 class="word-definition"
+                 role="status"
+                 hidden>
+
+                <span class="definition-icon">💡</span>
+
+                <div>
+
+                    <strong id="definitionWord"></strong>
+
+                    <p id="definitionText"></p>
+
+                </div>
+
+                <button id="closeDefinition"
+                        aria-label="განმარტების დახურვა">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+            <div class="dictionary-section">
+
+                <h3>📘 სიტყვების ლექსიკონი</h3>
+
+                <p>
+                    აირჩიე უცნობი სიტყვა
+                    და გაიგე მისი მნიშვნელობა.
+                </p>
+
+                <div id="dictionaryWords"></div>
+
+            </div>
+
+
+            <!-- ტექსტის დასრულება -->
+
+            <div class="reading-finish">
+
+                <div>
+
+                    <h3>დაასრულე კითხვა?</h3>
+
+                    <p>
+                        შენი კითხვის მატარებელი გელოდება!
+                    </p>
+
+                </div>
+
+                <button id="finishReading"
+                        class="primary-button">
+
+                    🚂 დავალებებზე გადასვლა
+
+                </button>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     12. კითხვის მატარებელი
+========================================== -->
+
+<section id="trainPanel"
+         class="world-panel train-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="trainTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">🚂</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+
+                    შენი კითხვის მოგზაურობა
+
+                </span>
+
+                <h2 id="trainTitle">
+
+                    მატარებლის სადგური
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                aria-label="მატარებლის ფანჯრის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content">
+
+        <div id="trainEmpty" class="empty-state">
+
+            <div class="empty-icon">🚉</div>
+
+            <h3>აირჩიე პირველი ამბავი!</h3>
+
+            <p>
+                მატარებელი მაშინ დაიწყებს მოგზაურობას,
+                როდესაც ტექსტს წაიკითხავ.
+            </p>
+
+            <button class="primary-button"
+                    data-open="libraryPanel">
+
+                ბიბლიოთეკაში გადასვლა
+
+            </button>
+
+        </div>
+
+
+        <div id="trainContent" hidden>
+
+            <div class="train-information">
+
+                <h3 id="trainBookTitle"></h3>
+
+                <span id="trainProgress">
+                    0 / 3 დავალება
+                </span>
+
+            </div>
+
+
+            <div class="train-landscape">
+
+                <div class="train-cloud cloud-one"></div>
+                <div class="train-cloud cloud-two"></div>
+
+                <div class="train-hill hill-one"></div>
+                <div class="train-hill hill-two"></div>
+
+                <div class="train-scroll">
+
+                    <div class="reading-train">
+
+                        <!-- ლოკომოტივი -->
+
+                        <div class="locomotive">
+
+                            <div class="chimney">
+
+                                <span class="smoke"></span>
+
+                            </div>
+
+                            <div class="engine-window">
+
+                                🦊
+
+                            </div>
+
+                            <div class="engine-front"></div>
+
+                            <div class="wheel wheel-one"></div>
+                            <div class="wheel wheel-two"></div>
+
+                        </div>
+
+
+                        <!-- პირველი ვაგონი -->
+
+                        <button class="train-wagon wagon-quiz active"
+                                data-task="0">
+
+                            <span class="wagon-number">01</span>
+
+                            <span class="wagon-icon">🧠</span>
+
+                            <strong>ქვიზი</strong>
+
+                            <small>აზრების მკვლევარი</small>
+
+                            <span class="wagon-status">○</span>
+
+                            <span class="wheel wheel-one"></span>
+                            <span class="wheel wheel-two"></span>
+
+                        </button>
+
+
+                        <!-- მეორე ვაგონი -->
+
+                        <button class="train-wagon wagon-drawing"
+                                data-task="1">
+
+                            <span class="wagon-number">02</span>
+
+                            <span class="wagon-icon">🎨</span>
+
+                            <strong>ჩანახატი</strong>
+
+                            <small>პატარა შემოქმედი</small>
+
+                            <span class="wagon-status">○</span>
+
+                            <span class="wheel wheel-one"></span>
+                            <span class="wheel wheel-two"></span>
+
+                        </button>
+
+
+                        <!-- მესამე ვაგონი -->
+
+                        <button class="train-wagon wagon-crossword"
+                                data-task="2">
+
+                            <span class="wagon-number">03</span>
+
+                            <span class="wagon-icon">▦</span>
+
+                            <strong>კროსვორდი</strong>
+
+                            <small>სიტყვების მაძიებელი</small>
+
+                            <span class="wagon-status">○</span>
+
+                            <span class="wheel wheel-one"></span>
+                            <span class="wheel wheel-two"></span>
+
+                        </button>
+
+                        <div class="railway"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- აქტიური დავალება -->
+
+            <div id="taskArea"
+                 class="task-area">
+            </div>
+
+
+            <!-- ჯილდოს გამოჩენა -->
+
+            <div id="taskReward"
+                 class="task-reward"
+                 role="status"
+                 hidden>
+
+                <div id="taskRewardIcon"
+                     class="reward-icon">
+
+                    ⭐
+
+                </div>
+
+                <div>
+
+                    <h3 id="taskRewardTitle">
+
+                        შესანიშნავია!
+
+                    </h3>
+
+                    <p id="taskRewardText">
+
+                        ახალი აღმოჩენა შენს ალბომში!
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="task-navigation">
+
+                <button id="backToStory"
+                        class="secondary-button">
+
+                    ← ტექსტთან დაბრუნება
+
+                </button>
+
+                <button id="nextTask"
+                        class="primary-button">
+
+                    შემდეგი ვაგონი →
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     13. შემოქმედების სახელოსნო
+========================================== -->
+
+<section id="artPanel"
+         class="world-panel art-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="artTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">🎨</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+
+                    გააცოცხლე შენი წარმოსახვა
+
+                </span>
+
+                <h2 id="artTitle">
+
+                    შემოქმედების სახელოსნო
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                aria-label="სახელოსნოს დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content">
+
+        <div class="art-intro">
+
+            <h3>ყველა ამბავს თავისი ფერები აქვს!</h3>
+
+            <p>
+                დახატე საყვარელი პერსონაჟი,
+                წარმოიდგინე ამბის გაგრძელება
+                ან შექმენი საკუთარი ილუსტრაცია.
+            </p>
+
+        </div>
+
+
+        <div class="art-toolbar">
+
+            <div class="paint-colors">
+
+                <button class="paint-color selected"
+                        data-color="#25243c"
+                        aria-label="შავი"
+                        style="--paint:#25243c">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#ed7787"
+                        aria-label="ვარდისფერი"
+                        style="--paint:#ed7787">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#f5b94d"
+                        aria-label="ყვითელი"
+                        style="--paint:#f5b94d">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#6bc3a1"
+                        aria-label="მწვანე"
+                        style="--paint:#6bc3a1">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#6ba4e8"
+                        aria-label="ლურჯი"
+                        style="--paint:#6ba4e8">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#a78bdb"
+                        aria-label="იისფერი"
+                        style="--paint:#a78bdb">
+                </button>
+
+                <button class="paint-color"
+                        data-color="#ad7658"
+                        aria-label="ყავისფერი"
+                        style="--paint:#ad7658">
+                </button>
+
+                <input type="color"
+                       id="customPaint"
+                       value="#25243c"
+                       aria-label="სხვა ფერის არჩევა">
+
+            </div>
+
+
+            <label class="brush-setting">
+
+                ფუნჯის ზომა
+
+                <input type="range"
+                       id="brushSize"
+                       min="2"
+                       max="35"
+                       value="6">
+
+            </label>
+
+            <button id="artEraser"
+                    class="tool-button">
+
+                საშლელი
+
+            </button>
+
+            <button id="artUndo"
+                    class="tool-button">
+
+                ↶ უკან
+
+            </button>
+
+            <button id="artClear"
+                    class="tool-button">
+
+                გასუფთავება
+
+            </button>
+
+        </div>
+
+
+        <div class="art-canvas-container">
+
+            <canvas id="artCanvas"
+                    width="900"
+                    height="500"
+                    aria-label="შემოქმედებითი სახატავი დაფა">
+            </canvas>
+
+        </div>
+
+
+        <label class="art-description">
+
+            შენი ნახატის აღწერა (სურვილის შემთხვევაში)
+
+            <textarea id="artDescription"
+                      rows="3"
+                      maxlength="700"
+                      placeholder="ჩემს ნახატზე გამოსახულია..."></textarea>
+
+        </label>
+
+        <p class="privacy-note">
+
+            არ დაწერო შენი სახელი,
+            მისამართი ან სხვა პირადი ინფორმაცია.
+
+        </p>
+
+        <div class="art-actions">
+
+            <button id="saveArtwork"
+                    class="primary-button">
+
+                ✦ ნამუშევრის დასრულება
+
+            </button>
+
+            <button id="downloadArtwork"
+                    class="secondary-button">
+
+                ↓ ნახატის ჩამოტვირთვა
+
+            </button>
+
+        </div>
+
+        <div id="artFeedback"
+             class="positive-feedback"
+             role="status"
+             hidden>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     14. აღმოჩენების მუზეუმი
+========================================== -->
+
+<section id="museumPanel"
+         class="world-panel museum-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="museumTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">🏛️</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+
+                    შენი პირადი მიღწევები
+
+                </span>
+
+                <h2 id="museumTitle">
+
+                    აღმოჩენების მუზეუმი
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                aria-label="მუზეუმის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content">
+
+        <div class="museum-banner">
+
+            <div>
+
+                <span class="eyebrow">
+                    ✦ შენს ტემპში
+                </span>
+
+                <h3>ყოველი აღმოჩენა მნიშვნელოვანია!</h3>
+
+                <p>
+                    აქ ინახება შენი წაკითხული ამბები
+                    და შესრულებული დავალებები.
+                    ეს მხოლოდ შენი მოგზაურობაა.
+                </p>
+
+            </div>
+
+            <div class="museum-banner-icon">🏆</div>
+
+        </div>
+
+
+        <div class="museum-stats">
+
+            <div class="museum-stat">
+
+                <span>📚</span>
+
+                <strong id="museumRead">0</strong>
+
+                <p>წაკითხული ამბავი</p>
+
+            </div>
+
+            <div class="museum-stat">
+
+                <span>✏️</span>
+
+                <strong id="museumTasks">0</strong>
+
+                <p>შესრულებული დავალება</p>
+
+            </div>
+
+            <div class="museum-stat">
+
+                <span>🚂</span>
+
+                <strong id="museumJourneys">0</strong>
+
+                <p>დასრულებული მოგზაურობა</p>
+
+            </div>
+
+            <div class="museum-stat">
+
+                <span>🧭</span>
+
+                <strong id="museumGenres">0</strong>
+
+                <p>აღმოჩენილი ჟანრი</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="section-title">
+
+            <h3>ჩემი ჯილდოების კოლექცია</h3>
+
+            <span>აღმოაჩინე ახალი ნიშნები ✦</span>
+
+        </div>
+
+        <div id="badgesGrid" class="badges-grid"></div>
+
+
+        <div class="section-title">
+
+            <h3>ჩემი წაკითხული ამბები</h3>
+
+        </div>
+
+        <div id="readingHistory"
+             class="reading-history">
+        </div>
+
+
+        <div class="section-title">
+
+            <h3>ჩემი შემოქმედებითი ნამუშევრები</h3>
+
+        </div>
+
+        <div id="artGallery"
+             class="art-gallery">
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     15. პერსონაჟის არჩევა
+========================================== -->
+
+<section id="avatarPanel"
+         class="world-panel avatar-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="avatarTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">👒</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+                    შენი მეგობარი კითხვის სამყაროში
+                </span>
+
+                <h2 id="avatarTitle">
+
+                    ჩემი პერსონაჟი
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                aria-label="პერსონაჟის ფანჯრის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content">
+
+        <div class="avatar-layout">
+
+            <!-- პერსონაჟის წინასწარი ხედი -->
+
+            <div class="avatar-preview">
+
+                <div id="avatarPreview3D"
+                     class="avatar-preview-3d">
+                </div>
+
+                <div id="avatarPreviewEmoji"
+                     class="avatar-preview-emoji">
+
+                    🦊
+
+                </div>
+
+                <h3 id="avatarCharacterName">
+
+                    ფიფო
+
+                </h3>
+
+                <p>შენი კითხვის მეგობარი</p>
+
+            </div>
+
+
+            <div class="avatar-options">
+
+                <h3>აირჩიე პერსონაჟი</h3>
+
+                <div class="characters-grid">
+
+                    <button class="character-card active"
+                            data-character="fox">
+
+                        <span>🦊</span>
+                        <strong>ფიფო</strong>
+                        <small>ცნობისმოყვარე მელია</small>
+
+                    </button>
+
+                    <button class="character-card"
+                            data-character="bear">
+
+                        <span>🐻</span>
+                        <strong>ბუბუ</strong>
+                        <small>მეგობრული დათვი</small>
+
+                    </button>
+
+                    <button class="character-card"
+                            data-character="rabbit">
+
+                        <span>🐰</span>
+                        <strong>ლილუ</strong>
+                        <small>პატარა მკვლევარი</small>
+
+                    </button>
+
+                    <button class="character-card"
+                            data-character="owl">
+
+                        <span>🦉</span>
+                        <strong>ოლივო</strong>
+                        <small>წიგნების მოყვარული</small>
+
+                    </button>
+
+                    <button class="character-card"
+                            data-character="cat">
+
+                        <span>🐱</span>
+                        <strong>მილო</strong>
+                        <small>თავგადასავლების მოყვარული</small>
+
+                    </button>
+
+                    <button class="character-card"
+                            data-character="panda">
+
+                        <span>🐼</span>
+                        <strong>პიპო</strong>
+                        <small>მშვიდი მოგზაური</small>
+
+                    </button>
+
+                </div>
+
+
+                <h3>საყვარელი აქსესუარი</h3>
+
+                <div class="accessories-grid">
+
+                    <button class="accessory-card active"
+                            data-accessory="none">
+
+                        <span>✦</span>
+                        აქსესუარის გარეშე
+
+                    </button>
+
+                    <button class="accessory-card"
+                            data-accessory="hat">
+
+                        <span>🎩</span>
+                        ქუდი
+
+                    </button>
+
+                    <button class="accessory-card"
+                            data-accessory="glasses">
+
+                        <span>👓</span>
+                        სათვალე
+
+                    </button>
+
+                    <button class="accessory-card"
+                            data-accessory="scarf">
+
+                        <span>🧣</span>
+                        შარფი
+
+                    </button>
+
+                    <button class="accessory-card"
+                            data-accessory="bag">
+
+                        <span>🎒</span>
+                        ჩანთა
+
+                    </button>
+
+                </div>
+
+                <button id="saveAvatar"
+                        class="primary-button">
+
+                    ჩემი პერსონაჟის არჩევა ✓
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     16. მშობლის სივრცე
+========================================== -->
+
+<section id="parentPanel"
+         class="world-panel parent-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="parentTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <div class="panel-heading">
+
+            <div class="panel-heading-icon">🔒</div>
+
+            <div>
+
+                <span class="panel-subtitle">
+
+                    მშობლებისა და კანონიერი წარმომადგენლებისთვის
+
+                </span>
+
+                <h2 id="parentTitle">
+
+                    უსაფრთხო საკითხავი სივრცე
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <button class="close-panel"
+                data-close
+                aria-label="მშობლის სივრცის დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+
+    <div class="panel-content parent-layout">
+
+        <div class="parent-information">
+
+            <div class="security-icon">🛡️</div>
+
+            <h3>ბავშვის უსაფრთხოება მნიშვნელოვანია</h3>
+
+            <p>
+                წიგნის სამყარო შექმნილია ბავშვების
+                კითხვის მოტივაციისა და გააზრების
+                უნარების განვითარებისთვის.
+            </p>
+
+            <div class="safety-features">
+
+                <div>✓ არ არის საჯარო პროფილები</div>
+
+                <div>✓ არ არის უცხო ადამიანებთან ჩატი</div>
+
+                <div>✓ არ არის რეკლამა</div>
+
+                <div>✓ არ არის საჯარო რეიტინგები</div>
+
+                <div>✓ შესაძლებელია რეგისტრაციის გარეშე კითხვა</div>
+
+            </div>
+
+
+            <div class="security-notice">
+
+                <strong>სადემონსტრაციო ვერსია</strong>
+
+                <p>
+                    ამ ეტაპზე რეალური რეგისტრაცია,
+                    ვინაობის დადასტურება და მშობლის
+                    თანხმობის გადამოწმება არ არის ჩართული.
+                    გამოიყენეთ მხოლოდ გამოგონილი მონაცემები.
+                </p>
+
+            </div>
+
+
+            <div class="privacy-settings">
+
+                <h3>პროგრესის მართვა</h3>
+
+                <label class="toggle-option">
+
+                    <input type="checkbox"
+                           id="saveProgressLocally">
+
+                    პროგრესის ამ ბრაუზერში შენახვა
+
+                </label>
+
+                <p>
+                    საერთო მოწყობილობაზე შენახული
+                    პროგრესი შესაძლოა სხვა მომხმარებელმაც ნახოს.
+                </p>
+
+                <button id="deleteProgress"
+                        class="danger-button">
+
+                    პროგრესის წაშლა
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- მხოლოდ დემო რეგისტრაცია -->
+
+        <div class="registration-card">
+
+            <span class="eyebrow">
+                სადემონსტრაციო ფორმა
+            </span>
+
+            <h3>შექმენი დემო პროფილი</h3>
+
+            <form id="registrationForm"
+                  autocomplete="off">
+
+                <fieldset>
+
+                    <legend>
+
+                        01 — მშობლის ინფორმაცია
+
+                    </legend>
+
+                    <label>
+
+                        გამოგონილი სახელი
+
+                        <input type="text"
+                               name="parentName"
+                               required
+                               maxlength="40"
+                               placeholder="დემო მშობელი">
+
+                    </label>
+
+                    <label>
+
+                        სატესტო ელექტრონული ფოსტა
+
+                        <input type="email"
+                               name="parentEmail"
+                               required
+                               pattern="[^@\s]+@example[.]com"
+                               placeholder="parent@example.com">
+
+                    </label>
+
+                </fieldset>
+
+
+                <fieldset>
+
+                    <legend>
+
+                        02 — ბავშვის ინფორმაცია
+
+                    </legend>
+
+                    <label>
+
+                        გამოგონილი მეტსახელი
+
+                        <input type="text"
+                               name="childNickname"
+                               required
+                               maxlength="24"
+                               placeholder="პატარა მკითხველი">
+
+                    </label>
+
+                    <label>
+
+                        ასაკობრივი კატეგორია
+
+                        <select name="childAge" required>
+
+                            <option value="">
+                                აირჩიეთ ასაკი
+                            </option>
+
+                            <option value="6">
+                                6–8 წელი
+                            </option>
+
+                            <option value="9">
+                                9–10 წელი
+                            </option>
+
+                            <option value="11">
+                                11–13 წელი
+                            </option>
+
+                        </select>
+
+                    </label>
+
+                </fieldset>
+
+
+                <fieldset>
+
+                    <legend>
+
+                        03 — დემო პირობები
+
+                    </legend>
+
+                    <label class="toggle-option">
+
+                        <input type="checkbox"
+                               name="demoConsent"
+                               required>
+
+                        ვადასტურებ, რომ შეყვანილი
+                        მონაცემები გამოგონილია და
+                        მესმის, რომ რეალური ანგარიში
+                        არ იქმნება.
+
+                    </label>
+
+                </fieldset>
+
+                <button type="submit"
+                        class="primary-button">
+
+                    დემო პროფილის შექმნა
+
+                </button>
+
+            </form>
+
+            <div id="registrationFeedback"
+                 class="positive-feedback"
+                 role="status"
+                 hidden>
+            </div>
+
+            <button id="closeDemoProfile"
+                    class="secondary-button"
+                    hidden>
+
+                დემო პროფილის დახურვა
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     17. საიტის პარამეტრები
+========================================== -->
+
+<section id="settingsPanel"
+         class="world-panel settings-panel"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="settingsTitle"
+         hidden>
+
+    <header class="panel-header">
+
+        <h2 id="settingsTitle">პარამეტრები</h2>
+
+        <button class="close-panel"
+                data-close
+                aria-label="პარამეტრების დახურვა">
+
+            ×
+
+        </button>
+
+    </header>
+
+    <div class="panel-content">
+
+        <h3>ქალაქის გარემო</h3>
+
+        <div class="environment-options">
+
+            <button class="environment-card active"
+                    data-environment="day">
+
+                <span>☀️</span>
+                მზიანი დღე
+
+            </button>
+
+            <button class="environment-card"
+                    data-environment="sunset">
+
+                <span>🌅</span>
+                მზის ჩასვლა
+
+            </button>
+
+            <button class="environment-card"
+                    data-environment="night">
+
+                <span>🌙</span>
+                ვარსკვლავიანი ღამე
+
+            </button>
+
+        </div>
+
+        <h3>ხელმისაწვდომობა</h3>
+
+        <label class="toggle-option">
+
+            <input type="checkbox"
+                   id="reduceAnimations">
+
+            ანიმაციების შემცირება
+
+        </label>
+
+        <label class="toggle-option">
+
+            <input type="checkbox"
+                   id="showLocationNames"
+                   checked>
+
+            შენობების სახელების ჩვენება
+
+        </label>
+
+        <label>
+
+            3D გრაფიკის ხარისხი
+
+            <select id="graphicsQuality">
+
+                <option value="low">
+                    დაბალი
+                </option>
+
+                <option value="medium" selected>
+                    საშუალო
+                </option>
+
+                <option value="high">
+                    მაღალი
+                </option>
+
+            </select>
+
+        </label>
+
+    </div>
+
+</section>
+
+
+<!-- პარამეტრების სწრაფი ღილაკი -->
+
+<button id="settingsButton"
+        class="floating-settings"
+        data-open="settingsPanel"
+        aria-label="საიტის პარამეტრები">
+
+    ⚙
+
+</button>
+
+
+<!-- =========================================
+     18. ჯილდოს სპეციალური ფანჯარა
+========================================== -->
+
+<div id="rewardPopup"
+     class="reward-popup"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="rewardPopupTitle"
+     hidden>
+
+    <div class="reward-popup-content">
+
+        <div class="reward-sparkles">
+            ✦ ✧ ✦
+        </div>
+
+        <div id="rewardPopupIcon"
+             class="big-reward-icon">
+
+            🏅
+
+        </div>
+
+        <span class="eyebrow">
+
+            ახალი აღმოჩენა
+
+        </span>
+
+        <h2 id="rewardPopupTitle">
+
+            შესანიშნავია!
+
+        </h2>
+
+        <p id="rewardPopupText">
+
+            შენი ახალი მიღწევა
+            აღმოჩენების მუზეუმში ინახება.
+
+        </p>
+
+        <button id="closeReward"
+                class="primary-button">
+
+            გავაგრძელოთ ✦
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     19. შეტყობინებები
+========================================== -->
+
+<div id="toast"
+     class="toast"
+     role="status"
+     hidden>
+
+    <span id="toastIcon">✦</span>
+
+    <span id="toastMessage"></span>
+
+</div>
+
+
+<!-- =========================================
+     20. ქალაქში პირველად შესვლის დახმარება
+========================================== -->
+
+<div id="tutorialOverlay"
+     class="tutorial-overlay"
+     hidden>
+
+    <div class="tutorial-card">
+
+        <div class="tutorial-icon">🦊</div>
+
+        <span id="tutorialStep">
+
+            1 / 3
+
+        </span>
+
+        <h3 id="tutorialTitle">
+
+            კეთილი იყოს შენი მობრძანება!
+
+        </h3>
+
+        <p id="tutorialText">
+
+            ქალაქის დასათვალიერებლად
+            გადაადგილე მაუსი დაჭერილი ღილაკით.
+            ტელეფონზე გამოიყენე თითი.
+
+        </p>
+
+        <div class="tutorial-actions">
+
+            <button id="skipTutorial"
+                    class="secondary-button">
+
+                გამოტოვება
+
+            </button>
+
+            <button id="nextTutorial"
+                    class="primary-button">
+
+                შემდეგი →
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</body>
+
+</html>
